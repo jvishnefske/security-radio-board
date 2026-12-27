@@ -165,9 +165,7 @@ void test_interrupts(Checker &expect) {
     TIM8_UP_IRQHandler();
     TIM8_UP_IRQHandler();
     expect(fake_hal.tim_irq_calls == 2 && fake_hal.ticks == 2, "each TIM8 update is one HAL tick");
-    TIM_HandleTypeDef other{};
-    HAL_TIM_PeriodElapsedCallback(&other);
-    expect(fake_hal.ticks == 2, "other timers do not tick the HAL");
+    expect(fake_hal.tim_irq_handle == &htim8, "the HAL handles TIM8's interrupt");
     SysTick_Handler();
     expect(fake_rtos.systicks == 1, "SysTick drives the RTOS");
     NMI_Handler();

@@ -185,7 +185,6 @@ typedef struct {
 HAL_StatusTypeDef HAL_TIM_Base_Init(TIM_HandleTypeDef *htim);
 HAL_StatusTypeDef HAL_TIM_Base_Start_IT(TIM_HandleTypeDef *htim);
 void HAL_TIM_IRQHandler(TIM_HandleTypeDef *htim);
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim);
 
 /* ---- RCC ---- */
 #define RCC_OSCILLATORTYPE_HSE 0x00000001U
@@ -295,6 +294,7 @@ typedef struct {
     TIM_HandleTypeDef *tim;
     int tim_started;
     int tim_irq_calls;
+    TIM_HandleTypeDef *tim_irq_handle;
     /* HAL call that fails with HAL_ERROR, by name; NULL: none fails. */
     const char *failing_call;
 } fake_hal_t;

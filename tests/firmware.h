@@ -11,7 +11,7 @@ extern "C" {
 // main.c, built with main() renamed firmware_main().
 int firmware_main(void);
 void SystemClock_Config(void);
-void assert_failed(uint8_t *file, uint32_t line);
+void assert_failed(const uint8_t *file, uint32_t line);
 // freertos.c
 void MX_FREERTOS_Init(void);
 // stm32f1xx_hal_timebase_TIM.c

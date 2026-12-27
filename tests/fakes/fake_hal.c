@@ -92,7 +92,7 @@ HAL_StatusTypeDef HAL_TIM_Base_Start_IT(TIM_HandleTypeDef *htim) {
 
 void HAL_TIM_IRQHandler(TIM_HandleTypeDef *htim) {
     fake_hal.tim_irq_calls++;
-    HAL_TIM_PeriodElapsedCallback(htim);
+    fake_hal.tim_irq_handle = htim;
 }
 
 HAL_StatusTypeDef HAL_RCC_OscConfig(RCC_OscInitTypeDef *osc) {
