@@ -177,6 +177,11 @@ void TIM8_UP_IRQHandler(void)
   /* USER CODE END TIM8_UP_IRQn 0 */
   HAL_TIM_IRQHandler(&htim8);
   /* USER CODE BEGIN TIM8_UP_IRQn 1 */
+  /* TIM8 is the HAL time base, and this vector is its update interrupt only:
+     every call is one 1 ms tick. (Counted here rather than in
+     HAL_TIM_PeriodElapsedCallback; if CubeMX regenerates that callback in
+     main.c, delete it, or the tick counts twice.) */
+  HAL_IncTick();
 
   /* USER CODE END TIM8_UP_IRQn 1 */
 }

@@ -58,3 +58,13 @@ make flash
 ## License
 
 STMicroelectronics licensed components. See individual source files for details.
+
+## Tests
+
+`tests/` builds the firmware in `Src/` on the host against a recording fake of the STM32F1 HAL and CMSIS-RTOS, and checks the peripheral set-up (clocks, GPIO, SPI2, USART1, watchdog, TIM8 time base, interrupt priorities, `SystemCoreClockUpdate`) and, from `main()` on, the default task's LED pattern:
+
+```sh
+cmake -S tests -B build-tests && cmake --build build-tests && ctest --test-dir build-tests
+```
+
+CI (`.github/workflows/ci.yml`) runs them with gcc `--coverage` and sends the gcovr report to SonarCloud.
