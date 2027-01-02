@@ -21,13 +21,17 @@ struct Led {
 };
 
 // Bit n of the Gray code drives led(7 - n), as freertos.c's toggle_led does.
-const std::array<Led, 7> by_bit{{{GPIOD, firmware_led7_pin},
-                                 {GPIOE, firmware_led6_pin},
-                                 {GPIOE, firmware_led5_pin},
-                                 {GPIOE, firmware_led4_pin},
-                                 {GPIOD, firmware_led3_pin},
-                                 {GPIOD, firmware_led2_pin},
-                                 {GPIOD, firmware_led1_pin}}};
+// Built on first use: the pins come from firmware.c, another translation unit.
+const std::array<Led, 7> &by_bit() {
+    static const std::array<Led, 7> leds{{{GPIOD, firmware_led7_pin},
+                                          {GPIOE, firmware_led6_pin},
+                                          {GPIOE, firmware_led5_pin},
+                                          {GPIOE, firmware_led4_pin},
+                                          {GPIOD, firmware_led3_pin},
+                                          {GPIOD, firmware_led2_pin},
+                                          {GPIOD, firmware_led1_pin}}};
+    return leds;
+}
 
 bool lit(const Led &led) { return (led.port->ODR & led.pin) != 0; }
 
@@ -41,9 +45,9 @@ unsigned gray(unsigned n) { return (n ^ (n >> 1)) & 0x7fU; }
 void check_leds() {
     const auto steps = static_cast<unsigned>(fake_rtos().yields);
     const unsigned changed = steps == 1 ? 0 : gray(steps - 1) ^ gray(steps - 2);
-    for (unsigned bit = 0; bit < by_bit.size(); bit++) {
+    for (unsigned bit = 0; bit < by_bit().size(); bit++) {
         const bool dark = (changed & (1U << bit)) != 0;
-        if (lit(by_bit[bit]) == dark) {
+        if (lit(by_bit()[bit]) == dark) {
             expect()(false, "exactly the LED of the last changed Gray-code bit is dark");
             return;
         }
