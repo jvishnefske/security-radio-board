@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(security_radio_board_tests C CXX)
 set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(COVERAGE "Build with gcc --coverage" OFF)
@@ -30,7 +30,7 @@ set(FIRMWARE_SOURCES
     ${REPO}/Src/usart.c)
 
 # The firmware and the fakes, with main() renamed so that a test can call it.
-add_library(firmware_host STATIC ${FIRMWARE_SOURCES} fakes/fake_hal.c)
+add_library(firmware_host STATIC ${FIRMWARE_SOURCES} fakes/fake_hal.c firmware.c)
 target_include_directories(firmware_host PUBLIC fakes ${REPO}/Inc ${CMAKE_CURRENT_SOURCE_DIR})
 set_source_files_properties(${REPO}/Src/main.c PROPERTIES COMPILE_DEFINITIONS main=firmware_main)
 
