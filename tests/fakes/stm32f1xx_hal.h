@@ -59,25 +59,29 @@ typedef struct {
     __IO uint32_t VTOR;
 } SCB_Type;
 
-extern GPIO_TypeDef fake_gpio[5];
-extern SPI_TypeDef fake_spi2;
-extern USART_TypeDef fake_usart1;
-extern IWDG_TypeDef fake_iwdg;
-extern TIM_TypeDef fake_tim8;
-extern RCC_TypeDef fake_rcc;
-extern SCB_Type fake_scb;
+/* The peripherals' registers, one set for the whole program (fake_hal.c). */
+typedef struct {
+    GPIO_TypeDef gpio[5];
+    SPI_TypeDef spi2;
+    USART_TypeDef usart1;
+    IWDG_TypeDef iwdg;
+    TIM_TypeDef tim8;
+    RCC_TypeDef rcc;
+    SCB_Type scb;
+} fake_registers_t;
+fake_registers_t *fake_registers(void);
 
-#define GPIOA (&fake_gpio[0])
-#define GPIOB (&fake_gpio[1])
-#define GPIOC (&fake_gpio[2])
-#define GPIOD (&fake_gpio[3])
-#define GPIOE (&fake_gpio[4])
-#define SPI2 (&fake_spi2)
-#define USART1 (&fake_usart1)
-#define IWDG (&fake_iwdg)
-#define TIM8 (&fake_tim8)
-#define RCC (&fake_rcc)
-#define SCB (&fake_scb)
+#define GPIOA (&fake_registers()->gpio[0])
+#define GPIOB (&fake_registers()->gpio[1])
+#define GPIOC (&fake_registers()->gpio[2])
+#define GPIOD (&fake_registers()->gpio[3])
+#define GPIOE (&fake_registers()->gpio[4])
+#define SPI2 (&fake_registers()->spi2)
+#define USART1 (&fake_registers()->usart1)
+#define IWDG (&fake_registers()->iwdg)
+#define TIM8 (&fake_registers()->tim8)
+#define RCC (&fake_registers()->rcc)
+#define SCB (&fake_registers()->scb)
 #define FLASH_BASE 0x08000000U
 #define SRAM_BASE 0x20000000U
 
@@ -113,8 +117,8 @@ typedef struct {
     uint32_t Speed;
 } GPIO_InitTypeDef;
 
-void HAL_GPIO_Init(GPIO_TypeDef *port, GPIO_InitTypeDef *init);
-void HAL_GPIO_DeInit(GPIO_TypeDef *port, uint32_t pin);
+void HAL_GPIO_Init(GPIO_TypeDef *port, const GPIO_InitTypeDef *init);
+void HAL_GPIO_DeInit(const GPIO_TypeDef *port, uint32_t pin);
 void HAL_GPIO_WritePin(GPIO_TypeDef *port, uint16_t pin, GPIO_PinState state);
 void HAL_GPIO_TogglePin(GPIO_TypeDef *port, uint16_t pin);
 
@@ -130,8 +134,17 @@ void HAL_GPIO_TogglePin(GPIO_TypeDef *port, uint16_t pin);
 #define SPI_TIMODE_DISABLE 0x00000000U
 #define SPI_CRCCALCULATION_DISABLE 0x00000000U
 typedef struct {
-    uint32_t Mode, Direction, DataSize, CLKPolarity, CLKPhase, NSS, BaudRatePrescaler, FirstBit, TIMode,
-        CRCCalculation, CRCPolynomial;
+    uint32_t Mode;
+    uint32_t Direction;
+    uint32_t DataSize;
+    uint32_t CLKPolarity;
+    uint32_t CLKPhase;
+    uint32_t NSS;
+    uint32_t BaudRatePrescaler;
+    uint32_t FirstBit;
+    uint32_t TIMode;
+    uint32_t CRCCalculation;
+    uint32_t CRCPolynomial;
 } SPI_InitTypeDef;
 typedef struct {
     SPI_TypeDef *Instance;
@@ -149,7 +162,13 @@ void HAL_SPI_MspDeInit(SPI_HandleTypeDef *hspi);
 #define UART_HWCONTROL_NONE 0x00000000U
 #define UART_OVERSAMPLING_16 0x00000000U
 typedef struct {
-    uint32_t BaudRate, WordLength, StopBits, Parity, Mode, HwFlowCtl, OverSampling;
+    uint32_t BaudRate;
+    uint32_t WordLength;
+    uint32_t StopBits;
+    uint32_t Parity;
+    uint32_t Mode;
+    uint32_t HwFlowCtl;
+    uint32_t OverSampling;
 } UART_InitTypeDef;
 typedef struct {
     USART_TypeDef *Instance;
@@ -162,7 +181,8 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef *huart);
 /* ---- IWDG ---- */
 #define IWDG_PRESCALER_4 0x00000000U
 typedef struct {
-    uint32_t Prescaler, Reload;
+    uint32_t Prescaler;
+    uint32_t Reload;
 } IWDG_InitTypeDef;
 typedef struct {
     IWDG_TypeDef *Instance;
@@ -174,7 +194,11 @@ HAL_StatusTypeDef HAL_IWDG_Init(IWDG_HandleTypeDef *hiwdg);
 #define TIM_COUNTERMODE_UP 0x00000000U
 #define TIM_IT_UPDATE 0x00000001U
 typedef struct {
-    uint32_t Prescaler, CounterMode, Period, ClockDivision, RepetitionCounter;
+    uint32_t Prescaler;
+    uint32_t CounterMode;
+    uint32_t Period;
+    uint32_t ClockDivision;
+    uint32_t RepetitionCounter;
 } TIM_Base_InitTypeDef;
 typedef struct {
     TIM_TypeDef *Instance;
@@ -207,17 +231,29 @@ void HAL_TIM_IRQHandler(TIM_HandleTypeDef *htim);
 #define FLASH_LATENCY_2 0x00000002U
 #define SYSTICK_CLKSOURCE_HCLK 0x00000004U
 typedef struct {
-    uint32_t PLLState, PLLSource, PLLMUL;
+    uint32_t PLLState;
+    uint32_t PLLSource;
+    uint32_t PLLMUL;
 } RCC_PLLInitTypeDef;
 typedef struct {
-    uint32_t OscillatorType, HSEState, HSEPredivValue, LSEState, HSIState, HSICalibrationValue, LSIState;
+    uint32_t OscillatorType;
+    uint32_t HSEState;
+    uint32_t HSEPredivValue;
+    uint32_t LSEState;
+    uint32_t HSIState;
+    uint32_t HSICalibrationValue;
+    uint32_t LSIState;
     RCC_PLLInitTypeDef PLL;
 } RCC_OscInitTypeDef;
 typedef struct {
-    uint32_t ClockType, SYSCLKSource, AHBCLKDivider, APB1CLKDivider, APB2CLKDivider;
+    uint32_t ClockType;
+    uint32_t SYSCLKSource;
+    uint32_t AHBCLKDivider;
+    uint32_t APB1CLKDivider;
+    uint32_t APB2CLKDivider;
 } RCC_ClkInitTypeDef;
-HAL_StatusTypeDef HAL_RCC_OscConfig(RCC_OscInitTypeDef *osc);
-HAL_StatusTypeDef HAL_RCC_ClockConfig(RCC_ClkInitTypeDef *clk, uint32_t flash_latency);
+HAL_StatusTypeDef HAL_RCC_OscConfig(const RCC_OscInitTypeDef *osc);
+HAL_StatusTypeDef HAL_RCC_ClockConfig(const RCC_ClkInitTypeDef *clk, uint32_t flash_latency);
 void HAL_RCC_GetClockConfig(RCC_ClkInitTypeDef *clk, uint32_t *flash_latency);
 uint32_t HAL_RCC_GetHCLKFreq(void);
 uint32_t HAL_RCC_GetPCLK2Freq(void);
@@ -267,14 +303,17 @@ typedef struct {
     GPIO_InitTypeDef init;
 } fake_gpio_init_t;
 
+/* GPIO calls. */
 typedef struct {
-    fake_gpio_init_t gpio_inits[FAKE_MAX_GPIO_INITS];
-    int gpio_init_count;
-    uint32_t gpio_deinit[5];
-    int gpio_writes;
-    int gpio_toggles;
-    uint32_t clocks;
-    int swj_remapped;
+    fake_gpio_init_t inits[FAKE_MAX_GPIO_INITS];
+    int init_count;
+    uint32_t deinit[5]; /* pins deinitialised, one word per port */
+    int writes;
+    int toggles;
+} fake_gpio_record_t;
+
+/* HAL core, NVIC, SysTick and AFIO. */
+typedef struct {
     int hal_init_calls;
     uint32_t ticks;
     uint32_t priority_group;
@@ -282,12 +321,22 @@ typedef struct {
     int irq_enabled[FAKE_IRQ_COUNT];
     uint32_t systick_reload;
     uint32_t systick_source;
+    int swj_remapped;
+} fake_core_record_t;
+
+/* Clocks: one bit per FAKE_CLOCK_* value, and the RCC configuration. */
+typedef struct {
+    uint32_t clocks;
     RCC_OscInitTypeDef osc;
     RCC_ClkInitTypeDef clk;
     uint32_t flash_latency;
     /* Clock frequencies HAL_RCC_Get*Freq() report. */
     uint32_t hclk_hz;
     uint32_t pclk2_hz;
+} fake_rcc_record_t;
+
+/* SPI, UART, watchdog and timer: the handles initialised, and their use. */
+typedef struct {
     SPI_HandleTypeDef *spi;
     UART_HandleTypeDef *uart;
     IWDG_HandleTypeDef *iwdg;
@@ -295,19 +344,30 @@ typedef struct {
     int tim_started;
     int tim_irq_calls;
     TIM_HandleTypeDef *tim_irq_handle;
+} fake_periph_record_t;
+
+typedef struct {
+    fake_gpio_record_t gpio;
+    fake_core_record_t core;
+    fake_rcc_record_t rcc;
+    fake_periph_record_t periph;
     /* HAL call that fails with HAL_ERROR, by name; NULL: none fails. */
     const char *failing_call;
 } fake_hal_t;
 
-extern fake_hal_t fake_hal;
+/* What the fake HAL has recorded since fake_hal_reset(). */
+fake_hal_t *fake_hal_state(void);
 
 /* Puts the fake back to power-on state. */
 void fake_hal_reset(void);
-/* Index of irq in fake_hal.irq_priority and irq_enabled. */
+/* Index of irq in fake_hal_state()->core.irq_priority and irq_enabled. */
 int fake_irq_index(IRQn_Type irq);
 
 #ifdef __cplusplus
 }
+
+/** The fake HAL's record, for C++ tests. */
+inline fake_hal_t &fake_hal() { return *fake_hal_state(); }
 #endif
 
 #endif
